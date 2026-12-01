@@ -4,7 +4,7 @@ An OpenClaw Agent Skill for connecting to and controlling Blender via the offici
 
 用于连接和控制 Blender 的 OpenClaw Agent 技能，通过官方 [Blender MCP Server](https://www.blender.org/lab/mcp-server/) 实现；**并在同一技能里**按硬规格做可交付美术资产（建模 → UV → 材质 → 灯光 → 绑定 → GN/FX → 导出 → QA）。
 
-**Version: 4.0.0** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.4，同日发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
+**Version: 4.0.1** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.4，同日发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
 
 > ⚠️ **平台前提**（2026-10-25 核验）：官方 add-on 要求 Blender ≥ 5.1，而 **Blender 5.0 起 macOS 只出 Apple Silicon 构建** → **Intel Mac 上没有可用的「5.1+ × 官方 MCP」组合**（4.5 LTS 是最后一个支持 Intel 的版本）。Windows / Linux 不受影响（Windows 需 4 核 SSE4.2 + OpenGL 4.3 或 Vulkan 1.3、8 GB RAM）。来源：<https://www.blender.org/download/requirements/>
 
@@ -30,7 +30,14 @@ This skill provides full access to Blender's Python API (`bpy`) through the MCP 
 
 ---
 
-## What's New in v4.0.0 / 更新内容
+## What's New in v4.0.1 / 更新内容
+
+### v4.0.1 (2026-12-01) — 第五套「装不上」根因：客户端 Python 3.15 + `rpds-py` 无 cp315 wheel（官方 issue #78）
+- 🟡 **官方 issue #78**（2026-11-30，macOS 27 / Blender 5.2.2 / add-on 1.0.3）：从 **Claude Desktop 连接器目录**装 Blender 扩展时 `uv exited with code 1: Failed to build rpds-py==0.30.0` —— 该版**没有 cp315 wheel** → uv 拉 Rust 现场编译 → **PyO3 0.27.2 报 `the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14)`**。链路：`blender-mcp → mcp → jsonschema → rpds-py`
+- 🛠 **排障表新增一行**（`references/troubleshooting.md`，紧跟 #67 的 TLS 条目）：判据 = 日志搜 `Failed to build rpds-py` / `newer than PyO3's maximum supported version`；处置优先序 = 放 `.python-version`(`3.13`) → `requires-python < 3.15` + `manifest.json compatibility.runtimes.python` → 选有 cp315 wheel 的 `rpds-py`（如 2026.9.1）→ 核对连接器目录里的包 ≥ 1.0.2（报告者看到的是 v1.0.0 旧 bundle）；成功标志 = `blender-mcp --help` 能退出
+- 📌 **五套根因已明确区分**：#58/#60（`stdin` 未传 → 死锁）/ #69（Store 版 launcher 丢 stdout）/ #72（background 抢 9876 + 非守护线程）/ #67（TLS 拦**下载**）/ **#78（下载成功但**编译期** Python 太新）** —— 别再混判
+- 📌 MCP 仓库快照（2026-12-01）：`open_issues_count` **33**（+1 = #78）/ stars 41 / forks 46 / watchers 14 / open PR 5 全未合并 / releases 6 条最新仍 **v1.0.3**
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / `references/changelog.md` = **4.0.1**
 
 ### v4.0.0 (2026-11-18) — 合并美术生产管线：一个技能覆盖「连上 Blender」到「交付资产」
 - 🟢 **原独立技能 `blender-art-pipeline` 整体并入本技能**（用户要求，不再维护两个技能）。15 篇美术章节落成 `references/art-*.md`：
