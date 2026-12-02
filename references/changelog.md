@@ -4,6 +4,15 @@ Version history of this skill. Current version is recorded in SKILL.md front mat
 
 ## Changelog
 
+### v4.0.2 (2026-12-02) — 修正 #78 归因：不是「客户端必带 3.15」，而是连接器目录里**残留的 `uv-runtime`**
+
+- 🟡 **新事实（官方维护者回帖，2026-12-01T15:49 / 15:56 +01:00，issue #78）**：`dfelinto` 在 **Claude Desktop 7.37095.0 / macOS 27.2.1** 上用 **Blender MCP 1.0.3（手动安装）**与 **1.0.1（经 Claude 连接器目录）都复现不了**；他的 `~/Library/Application Support/Claude/uv-runtime/python` 下是 **`cpython-3.14.3`**。随后他**全新安装一次 Claude Desktop 也正常，并且全新安装后 `uv-runtime` 目录根本不存在**。
+- 🧠 **归因修正**：v4.0.1 写的是「客户端自带解释器太新（CPython 3.15.2）」—— 这只能算**现象**。维护者的三条观测合起来指向**残留/陈旧的 `uv-runtime`**（旧版本装的 Python 3.15 留在磁盘上被复用），**不是新装客户端的默认行为**。判别方法：看该目录存不存在、里面是哪个 `cpython-*`；干净环境应无此目录或为 3.14.x。
+- 🛠 **排障表该行已重写**：处置首要步骤从「放 `.python-version`」改为「**先查/删残留 `uv-runtime`**（macOS `~/Library/Application Support/Claude/uv-runtime/python`；Windows `%APPDATA%\Claude\uv-runtime`，⚠️ Windows 路径本机未实测）→ 重装扩展」，其余三级（`.python-version` / `requires-python < 3.15` / 选有 cp315 wheel 的 `rpds-py`）保留为兜底；仍是**五套根因**之一，与 #67（TLS 拦下载）/#56·#65（SAC 拦签名）/#58·#60（`stdin` 死锁）/#72（抢 9876）判据不同。
+- ⚠️ **维护者只回了"复现不了 + 干净安装可用"，未给出官方修复版本**；issue 仍 open（comments 2），`releases` 仍 6 条 / 最新 **v1.0.3**、open PR 5 条全未合并 → **不改分发渠道、不改推荐安装方式**。
+- 📌 **MCP 仓库快照**（2026-12-02 10:0x Gitea API）：`open_issues_count` **33**（无新增）/ stars **41** / forks **46** / watchers **14** / open PR **5** 全未合并（#68 / #66 / #48 `mergeable: true`，#47 / #43 `false`）/ releases **6 条 / 最新仍 v1.0.3** / `licenses ['GPL-3.0']` / `updated_at` 2026-09-29。
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / 本 Changelog = **4.0.2**
+
 ### v4.0.1 (2026-12-01) — 第五套安装失败根因：客户端 Python 3.15 + `rpds-py` 无 cp315 wheel（官方 issue #78）
 
 - 🟡 **新事实**（官方 issue **#78**「Blender MCP extension fails to install from the Claude Desktop connector directory on macOS: Python 3.15 runtime, rpds-py build error」，2026-11-30T20:30+01:00，`Youheng-Liu`，0 评论、无 label）：Claude Desktop 从**连接器目录**装 "Blender" 扩展时 `uv exited with code 1: Failed to build rpds-py==0.30.0` —— 该版本**没有 cp315 wheel**，uv 下载 Rust 现场编译，而 **PyO3 0.27.2 报 `the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14)`**。依赖链 `blender-mcp(v1.0.0) → mcp(1.27.0) → jsonschema(4.26.0) → rpds-py(0.30.0)`。
