@@ -4,7 +4,7 @@ An OpenClaw Agent Skill for connecting to and controlling Blender via the offici
 
 用于连接和控制 Blender 的 OpenClaw Agent 技能，通过官方 [Blender MCP Server](https://www.blender.org/lab/mcp-server/) 实现；**并在同一技能里**按硬规格做可交付美术资产（建模 → UV → 材质 → 灯光 → 绑定 → GN/FX → 导出 → QA）。
 
-**Version: 4.0.1** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.4，同日发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
+**Version: 4.0.2** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.5，2026-11-24 发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
 
 > ⚠️ **平台前提**（2026-10-25 核验）：官方 add-on 要求 Blender ≥ 5.1，而 **Blender 5.0 起 macOS 只出 Apple Silicon 构建** → **Intel Mac 上没有可用的「5.1+ × 官方 MCP」组合**（4.5 LTS 是最后一个支持 Intel 的版本）。Windows / Linux 不受影响（Windows 需 4 核 SSE4.2 + OpenGL 4.3 或 Vulkan 1.3、8 GB RAM）。来源：<https://www.blender.org/download/requirements/>
 
@@ -30,7 +30,15 @@ This skill provides full access to Blender's Python API (`bpy`) through the MCP 
 
 ---
 
-## What's New in v4.0.1 / 更新内容
+## What's New in v4.0.2 / 更新内容
+
+### v4.0.2 (2026-12-02) — 修正 #78 归因：不是「客户端必带 3.15」，而是连接器目录里**残留的 `uv-runtime`**
+- 🟡 **官方维护者回帖**（`dfelinto`，2026-12-01T15:49 / 15:56 +01:00，issue #78）：在 **Claude Desktop 7.37095.0 / macOS 27.2.1** 上，**MCP 1.0.3（手动装）**与 **1.0.1（经连接器目录）都复现不了**；他那台机器的 `~/Library/Application Support/Claude/uv-runtime/python` 是 **`cpython-3.14.3`**；**全新安装一次也正常，且全新安装后这个 `uv-runtime` 目录根本不存在**
+- 🧠 **归因修正**：3.15 是**残留目录**（旧安装遗留的解释器被复用），不是新装客户端的默认行为 → 判别 = 看 `uv-runtime/python` 是否存在、里面是哪个 `cpython-*`
+- 🛠 **排障表该行重写**：第一步改为「**先查/删残留 `uv-runtime`（macOS `~/Library/Application Support/Claude/uv-runtime/python`；Windows `%APPDATA%\Claude\uv-runtime`，⚠️ Win 路径未实测）→ 重装扩展**」，`.python-version` / `requires-python < 3.15` / 选有 cp315 wheel 的 `rpds-py` 降为兜底
+- ⚠️ **仍无官方修复版本**：issue 仍 open、`releases` 仍 6 条（最新 **v1.0.3**）、open PR 5 条全未合并 → 分发渠道与推荐安装方式不变
+- 📌 MCP 仓库快照（2026-12-02）：`open_issues_count` **33**（无新增）/ stars 41 / forks 46 / watchers 14
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / `references/changelog.md` = **4.0.2**
 
 ### v4.0.1 (2026-12-01) — 第五套「装不上」根因：客户端 Python 3.15 + `rpds-py` 无 cp315 wheel（官方 issue #78）
 - 🟡 **官方 issue #78**（2026-11-30，macOS 27 / Blender 5.2.2 / add-on 1.0.3）：从 **Claude Desktop 连接器目录**装 Blender 扩展时 `uv exited with code 1: Failed to build rpds-py==0.30.0` —— 该版**没有 cp315 wheel** → uv 拉 Rust 现场编译 → **PyO3 0.27.2 报 `the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14)`**。链路：`blender-mcp → mcp → jsonschema → rpds-py`
