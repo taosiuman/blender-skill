@@ -4,7 +4,7 @@ An OpenClaw Agent Skill for connecting to and controlling Blender via the offici
 
 用于连接和控制 Blender 的 OpenClaw Agent 技能，通过官方 [Blender MCP Server](https://www.blender.org/lab/mcp-server/) 实现；**并在同一技能里**按硬规格做可交付美术资产（建模 → UV → 材质 → 灯光 → 绑定 → GN/FX → 导出 → QA）。
 
-**Version: 4.0.2** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.5，2026-11-24 发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
+**Version: 4.0.3** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3（5.3.0，2026-11-10 正式发布）** / **兼容下限 = 5.2 LTS（5.2.5，2026-11-24 发布）** / 5.4 仍 Alpha（until 2027-02-03），只用 `hasattr` 兜底
 
 > ⚠️ **平台前提**（2026-10-25 核验）：官方 add-on 要求 Blender ≥ 5.1，而 **Blender 5.0 起 macOS 只出 Apple Silicon 构建** → **Intel Mac 上没有可用的「5.1+ × 官方 MCP」组合**（4.5 LTS 是最后一个支持 Intel 的版本）。Windows / Linux 不受影响（Windows 需 4 核 SSE4.2 + OpenGL 4.3 或 Vulkan 1.3、8 GB RAM）。来源：<https://www.blender.org/download/requirements/>
 
@@ -30,7 +30,16 @@ This skill provides full access to Blender's Python API (`bpy`) through the MCP 
 
 ---
 
-## What's New in v4.0.2 / 更新内容
+## What's New in v4.0.3 / 更新内容
+
+### v4.0.3 (2026-12-04) — 修正 #78 处置：3.15 有**两种来源**，「删残留目录」不是万能
+- 🟡 **第三方根因（`Jason-Hulbert`，2026-12-03T18:54 +01:00，issue #78；与维护者同机同版本 Claude Desktop 7.37095.0 / macOS 27.2.1 仍复现）**：bundle 的 `requires-python` 是 `>=3.10` **无上界** → 系统里没有更老 Python 时，uv 直接下载最新 **CPython 3.15.2**（其 `uv-runtime/python` 里**只有 3.15.2、创建于安装时**）；lock 里的 `rpds-py==0.30.0` wheel 仅 **cp310–cp314** → 3.15 走 sdist 现编 → **PyO3 0.27.2 报 `the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14)`**
+- 🧠 **归因再修正**：v4.0.2 把 3.15 收窄成「只是**残留** `uv-runtime`」——不完整。**两种形态并存**：① 残留（旧安装遗留）② **全新安装也会被 uv 拉到最新 3.15.2**。维护者的「复现不了 + 干净安装可用」只证明「干净环境可用」，**不能反证「干净环境不会出 3.15」**
+- 🛠 **排障表该行改写**：先**定性**（看 `uv-runtime/python` 里是哪个 `cpython-*`；删了也可能被重新拉下来）→ ① 用户侧让 uv 用 **3.13/3.14**（`.python-version`=`3.13` 或 `UV_PYTHON=3.13`）② **打包侧根治 `uv lock --upgrade-package rpds-py`**（uv 按 Python 版本拆条目：3.10 留 0.30.0、3.11+ 用 `2026.9.1` 带 cp315 wheel）③ `requires-python < 3.15` + `manifest.json compatibility.runtimes.python` ④ 核对 bundle 版本 ≥ 1.0.2；**复现命令 `uv sync --python 3.15`**
+- 🧾 **另一份第三方证词**：`Oleksandr-Bondarchuk`（2026-12-03T16:07）—— 同问题，**只有 Python 3.13 能用**，*"Delete all and reinstall not working too"*（Claude 18.19841.1 / macOS 26.7.3 / M3 2024 / Blender 5.3.0）
+- ⚠️ **仍无官方修复版本**：issue 仍 open（comments 4）、`releases` 仍 6 条（最新 **v1.0.3**）、open PR 5 条全未合并 → 措辞保持「社区定位」，分发渠道与推荐安装方式不变
+- 📌 MCP 仓库快照（2026-12-04 10:0x）：stars **41** / forks **46** / watchers **14** / `open_issues_count` **33** / open PR **5**（全未合并）/ releases **6**（v1.0.3）/ `updated_at` 2026-09-29 —— **逐字段与 12-03 相同**
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / `references/changelog.md` = **4.0.3**
 
 ### v4.0.2 (2026-12-02) — 修正 #78 归因：不是「客户端必带 3.15」，而是连接器目录里**残留的 `uv-runtime`**
 - 🟡 **官方维护者回帖**（`dfelinto`，2026-12-01T15:49 / 15:56 +01:00，issue #78）：在 **Claude Desktop 7.37095.0 / macOS 27.2.1** 上，**MCP 1.0.3（手动装）**与 **1.0.1（经连接器目录）都复现不了**；他那台机器的 `~/Library/Application Support/Claude/uv-runtime/python` 是 **`cpython-3.14.3`**；**全新安装一次也正常，且全新安装后这个 `uv-runtime` 目录根本不存在**
