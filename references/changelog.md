@@ -4,6 +4,19 @@ Version history of this skill. Current version is recorded in SKILL.md front mat
 
 ## Changelog
 
+### v4.0.3 (2026-12-04) — 修正 #78 处置：3.15 有**两种来源**，「删残留目录」不是万能
+
+- 🟡 **新事实（issue #78 comments 2 → 4，均 2026-12-03，第三方）**：
+  - `Oleksandr-Bondarchuk` 16:07：*"Same issue for me and it's working only with Python 3.13"*，Blender 5.3.0 / Claude 18.19841.1 / macOS 26.7.3（M3 2024），*"Delete all and reinstall not working too"*。
+  - `Jason-Hulbert` 18:54：与维护者**同机同版本**（Claude Desktop 7.37095.0 / macOS 27.2.1）仍复现；差异在 **uv 选哪个 Python** —— bundle `requires-python` = `>=3.10` **无上界** → 无更老 Python 时 uv 下载 **CPython 3.15.2**（`uv-runtime/python` **只含 3.15.2、安装时创建**）；`rpds-py==0.30.0` wheel 仅 **cp310–cp314** → 3.15 走 sdist → **PyO3 0.27.2 拒 3.15**。
+- 🧪 **复现**：`uv sync --python 3.15` → `error: Failed to build rpds-py==0.30.0` + `the configured Python version (3.15) is newer than PyO3's maximum supported version (3.14)`。
+- 🛠 **修复**：`uv lock --upgrade-package rpds-py` —— uv 按 Python 版本拆条目（3.10 保留 0.30.0，3.11+ 用 **2026.9.1** 带 cp315 wheel）→ `uv sync --python 3.15` 免编译、`blender-mcp --help` 正常；并提示**连接器目录若仍发旧 bundle 需官方重新发布**。
+- 🧠 **归因再修正**：v4.0.2 的「3.15 只是残留 `uv-runtime`」**不完整** —— 残留 / 全新安装被拉最新 **两种形态并存**；「删目录重装」只能当**定性步骤**，不是唯一处置。
+- 🛠 **排障表该行改写**：现象栏补两种来源 + 复现命令 + 社区修复；处置顺序 = 先定性 → 用户侧 3.13/3.14 → 打包侧 `uv lock --upgrade-package rpds-py` → `requires-python < 3.15` → 核对 bundle 版本。
+- ⚠️ **仍无官方修复版本**：issue open（comments 4）、releases 6 条（最新 **v1.0.3**）、open PR 5 条全未合并 → 措辞保持「社区定位、非官方修复」。
+- 📌 **MCP 仓库快照**（2026-12-04 10:0x）：stars **41** / forks **46** / watchers **14** / `open_issues_count` **33** / `open_pr_counter` **5** / releases **6** / `updated_at` 2026-09-29 / `licenses ['GPL-3.0']` —— 与 12-03 逐字段相同。
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / 本 Changelog = **4.0.3**
+
 ### v4.0.2 (2026-12-02) — 修正 #78 归因：不是「客户端必带 3.15」，而是连接器目录里**残留的 `uv-runtime`**
 
 - 🟡 **新事实（官方维护者回帖，2026-12-01T15:49 / 15:56 +01:00，issue #78）**：`dfelinto` 在 **Claude Desktop 7.37095.0 / macOS 27.2.1** 上用 **Blender MCP 1.0.3（手动安装）**与 **1.0.1（经 Claude 连接器目录）都复现不了**；他的 `~/Library/Application Support/Claude/uv-runtime/python` 下是 **`cpython-3.14.3`**。随后他**全新安装一次 Claude Desktop 也正常，并且全新安装后 `uv-runtime` 目录根本不存在**。
