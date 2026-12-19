@@ -4,7 +4,7 @@ An OpenClaw Agent Skill for connecting to and controlling Blender via the offici
 
 用于连接和控制 Blender 的 OpenClaw Agent 技能，通过官方 [Blender MCP Server](https://www.blender.org/lab/mcp-server/) 实现；**并在同一技能里**按硬规格做可交付美术资产（建模 → UV → 材质 → 灯光 → 绑定 → GN/FX → 导出 → QA）。
 
-**Version: 4.1.0** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3，现行补丁 `5.3.1`（2026-12-09 发布；基础版 5.3.0 = 2026-11-10）** / **兼容下限 = 5.2 LTS，现行补丁 `5.2.5`（2026-11-24）** / 4.5 LTS 现行 `4.5.17` / 5.4 仍 Alpha（until 2027-02-03），change_log 已 **78 条**（含 §3.28 Dynamic Overrides；只做 `hasattr` 兜底、不基于它开发）
+**Version: 4.2.0** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3，现行补丁 `5.3.1`（2026-12-09 发布；基础版 5.3.0 = 2026-11-10）** / **兼容下限 = 5.2 LTS，现行补丁 `5.2.6`（2026-12-15~16 落地）** / 4.5 LTS 现行 `4.5.18` / 5.4 仍 Alpha（until 2027-02-03），change_log 已 **105 条**（本周 +27，含 🔴 Render Viewer 重构：Render Result / Viewer 移出 `bpy.data.images`；只做 `hasattr` 兜底、不基于它开发）
 
 > ⚠️ **平台前提**（2026-10-25 核验）：官方 add-on 要求 Blender ≥ 5.1，而 **Blender 5.0 起 macOS 只出 Apple Silicon 构建** → **Intel Mac 上没有可用的「5.1+ × 官方 MCP」组合**（4.5 LTS 是最后一个支持 Intel 的版本）。Windows / Linux 不受影响（Windows 需 4 核 SSE4.2 + OpenGL 4.3 或 Vulkan 1.3、8 GB RAM）。来源：<https://www.blender.org/download/requirements/>
 
@@ -30,7 +30,15 @@ This skill provides full access to Blender's Python API (`bpy`) through the MCP 
 
 ---
 
-## What's New in v4.1.0 / 更新内容
+## What's New in v4.2.0 / 更新内容
+
+### v4.2.0 (2026-12-20) — #78/#83 Windows 变体定版（pywin32）+ 双 LTS 补丁推进 + 5.4 API 面 105 条
+
+- 🟡 **#83**（`Aural-EdgeYT`，2026-12-14，Win + Claude Desktop 19.9903.1.0 + Blender 5.3.1 + 系统 Python 3.13 + uv 0.9.7）：`pywin32==311` 只有 cp310–cp314 wheel 且**无 sdist**，uv 拉 CPython 3.15 → `Distribution pywin32==311 can't be installed…` → server 启动即退 —— **#78 同族的 Windows 变体，坏点从 rpds-py 换成 pywin32**。
+- 🛠 **#78 第 5 条评论**（`Manuel-103`，2026-12-14，自证 + AI 协助声明）：① lock 刷新要**同时升级 pywin32**：`uv lock --upgrade-package rpds-py --upgrade-package pywin32`；② **用户级 workaround（实测有效）**：扩展目录 `.python-version` 写 `3.14` + 删 `.venv`。`references/troubleshooting.md` 该行已更新。
+- 📌 **运行态事实推进**：5.2 LTS 现行 **`5.2.6`**、4.5 LTS 现行 **`4.5.18`**（四证：镜像 42/133 pkgs、`.msi` 200、tag `7ff2de0bb2c1` / `4b433dc91dcc`、daily Stable 12-19）；5.3 线仍 `5.3.1`（`v5.3.2` 双 404）。
+- 📌 **5.4 API 面快照**：dev change_log **78 → 105 条**（本周 +27）。最大项 = 🔴 **Render Viewer 重构 ×16**：Render Result / Viewer 移出 `bpy.data.images` → `scene.render_image` / `scene.viewer_image`（按名索引仅剩当前场景 shim，遍历落空）→ `references/api.md` 已加守卫口径；另有 `ArmatureEditBones.clear` / Closure 接口 + `always_expanded` / Outliner 过滤 + `wireframe_threshold`。
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / `references/changelog.md` = **4.2.0**
 
 ### v4.1.0 (2026-12-14) — 新增第 5 条可溯源排障项：无头 `--command blender_mcp` 必须 `--online-mode`
 - 🟡 **官方 issue #82（2026-12-14T01:42+01:00，`George-Levi`，Win11 Pro + Blender 5.2.3 LTS + `blender-mcp` **1.0.2 main** + Python 3.13 + Claude Code stdio，0 评论）** 带来两条可执行知识：
