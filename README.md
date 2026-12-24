@@ -4,7 +4,7 @@ An OpenClaw Agent Skill for connecting to and controlling Blender via the offici
 
 用于连接和控制 Blender 的 OpenClaw Agent 技能，通过官方 [Blender MCP Server](https://www.blender.org/lab/mcp-server/) 实现；**并在同一技能里**按硬规格做可交付美术资产（建模 → UV → 材质 → 灯光 → 绑定 → GN/FX → 导出 → QA）。
 
-**Version: 4.2.0** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3，现行补丁 `5.3.1`（2026-12-09 发布；基础版 5.3.0 = 2026-11-10）** / **兼容下限 = 5.2 LTS，现行补丁 `5.2.6`（2026-12-15~16 落地）** / 4.5 LTS 现行 `4.5.18` / 5.4 仍 Alpha（until 2027-02-03），change_log 已 **105 条**（本周 +27，含 🔴 Render Viewer 重构：Render Result / Viewer 移出 `bpy.data.images`；只做 `hasattr` 兜底、不基于它开发）
+**Version: 4.2.1** — Blender 5.1+（官方硬性要求）/ **生产基准 = 5.3，现行补丁 `5.3.1`（2026-12-09 发布；基础版 5.3.0 = 2026-11-10）** / **兼容下限 = 5.2 LTS，现行补丁 `5.2.6`（2026-12-15~16 落地）** / 4.5 LTS 现行 `4.5.18` / 5.4 仍 Alpha（until 2027-02-03），change_log 已 **107 条**（12-24 +2：RenderSlot Animation Output 槽；含 🔴 Render Viewer 重构：Render Result / Viewer 移出 `bpy.data.images`；只做 `hasattr` 兜底、不基于它开发）
 
 > ⚠️ **平台前提**（2026-10-25 核验）：官方 add-on 要求 Blender ≥ 5.1，而 **Blender 5.0 起 macOS 只出 Apple Silicon 构建** → **Intel Mac 上没有可用的「5.1+ × 官方 MCP」组合**（4.5 LTS 是最后一个支持 Intel 的版本）。Windows / Linux 不受影响（Windows 需 4 核 SSE4.2 + OpenGL 4.3 或 Vulkan 1.3、8 GB RAM）。来源：<https://www.blender.org/download/requirements/>
 
@@ -30,7 +30,14 @@ This skill provides full access to Blender's Python API (`bpy`) through the MCP 
 
 ---
 
-## What's New in v4.2.0 / 更新内容
+## What's New in v4.2.1 / 更新内容
+
+### v4.2.1 (2026-12-24) — 运行态事实订正：5.4 API 面 107 条（Animation Output 渲染槽）
+
+- 📌 **5.4 API 面快照**：dev change_log **105 → 107 条**（+2）：`RenderSlot.has_result`（纯计算 getter，「槽有渲染结果 / animation 槽有输出文件可查」）+ `RenderSlot.is_animation`（Animation Output 槽标志），commit `ce57101c3152` / PR #168426（2026-12-19）。**动画渲染完成后 Render Viewer 自动切到 Animation Output 槽（读写盘文件）** → 自动截图/存图脚本在动画渲染后取「最新结果」拿到的是写盘文件回读。`references/api.md` 守卫段已补遍历过滤写法。
+- ✅ **补丁线零变化**：5.3.1 / 5.2.6 / 4.5.18；`v5.3.2` / `v5.2.7` / `v4.5.19` 探针 tag+`.msi` 全 404、`Blender5.4/` 404。
+- ⚪ **MCP 仓库无新 issue/PR/release**（stars 45→47 / forks 60→62 元信息；#83 comments 1→3、#78 comments 5→6 均无新根因；#83 的「Claude Desktop debug 按钮自动重建环境」修复线索待独立复现再入排障表）。
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / `references/changelog.md` = **4.2.1**
 
 ### v4.2.0 (2026-12-20) — #78/#83 Windows 变体定版（pywin32）+ 双 LTS 补丁推进 + 5.4 API 面 105 条
 
