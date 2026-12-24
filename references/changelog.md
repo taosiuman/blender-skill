@@ -4,6 +4,14 @@ Version history of this skill. Current version is recorded in SKILL.md front mat
 
 ## Changelog
 
+### v4.2.1 (2026-12-24) — 运行态事实订正（PATCH）：5.4 API 面 105 → 107 条（Animation Output 渲染槽）
+
+- 📌 **5.4 API 面快照**：dev `## 5.3 to 5.4` **105 → 107 条**（覆盖率 107/107/0）。新增 **§3.33 `RenderSlot.has_result` + `RenderSlot.is_animation`**（均只读 bool；前者是纯计算 getter `BKE_render_slot_has_result()` 无 DNA 字段，后者是 `flag & RENDER_SLOT_ANIMATION` 位），commit **`ce57101c3152`**（2026-12-19，*"Render Viewer: Animation Output render slot"*，**PR #168426**，30 文件）。**动画渲染完成后 Render Viewer 自动切到 Animation Output 槽**（显示写盘输出文件，支持单层/多层图像与视频；frame step 跳帧显示上一帧；播放对全场景求值可能不实时）→ 自动截图/存图脚本需知悉。三层核验：类页 dev 各 1 / 5.3·5.2 全 0（RenderSlot 属性 7 vs 4）；`rna_image.cc` main 各 1 / 两 release 分支 0；DNA 字段名三支全 0（RNA≠DNA）。`Image.render_slots` 枚举入口三版都有（5.4 改接 scene runtime）→ `references/api.md` 守卫段补遍历过滤写法（`is_animation`/`is_snapshot` 先过滤、`has_result` 判有内容）。
+- ✅ **补丁线零变化**：5.3 现行 `5.3.1` / 5.2 LTS `5.2.6` / 4.5 LTS `4.5.18`；反向探针 **`v5.3.2` / `v5.2.7` / `v4.5.19`** tag+`.msi` 全 404、`Blender5.4/` 目录 404；daily `5.4.0` Alpha `fd544825489a`（12-24，非发布）。
+- ⚪ **MCP 仓库无新 issue/PR/release**：stars **47**（45→47）/ forks **62**（60→62）/ watchers 17 / issues **38** 未变 / PR 5 全未合并 / releases 6 = v1.0.3。**#83 comments 1→3**（`ethzero` Chocolatey 装 5.3 复现 + `dlutz52` 用 Claude Desktop 19.56994.1 Extensions 页 **debug 按钮自动重建扩展私有环境**后成功，Blender 5.2.6 —— 用户级新 workaround 线索，报告者自述不完全理解细节，**待独立复现再入排障表**）；**#78 comments 5→6**（`Keith-James` 纯提问，零可执行信息）；#82 comments 仍 0。
+- ✅ 版本号三处一致：`SKILL.md` frontmatter / README 版本行 / 本 Changelog = **4.2.1**
+- 依据：`raw/_out_fetch_1224.txt`、`raw/_out_probe_1224.txt`、`raw/_out_probe2_1224.txt`、`raw/_commit_ce57_1224.json`、`raw/_mcp_issue{83,78}_comments_1224.json`、`knowledge/blender/version-status.md` §2.1（12-24 行）。
+
 ### v4.2.0 (2026-12-20) — #78/#83 Windows 变体定版（pywin32）+ 双 LTS 补丁推进（5.2.6 / 4.5.18）+ 5.4 API 面 105 条
 
 - 🟡 **新知识（官方 issue #83 + #78 第 5 条评论，均 2026-12-14）**：
